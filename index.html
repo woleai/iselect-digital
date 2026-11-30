@@ -572,6 +572,65 @@
       .proj-card:hover .shot-media img { transform: scale(1.03); }
       .reveal { transition: opacity 0.7s ease, transform 0.7s ease; }
       .reveal.armed:not(.in) { opacity: 0; transform: translateY(18px); }
+
+      /* process — interactive hand tour: a hand travels Talk → Design → Build → Launch,
+         tapping each station while the matching step card lights up below */
+      .tour { border: 1px solid var(--line); border-radius: 20px; background: var(--bg-card); box-shadow: var(--shadow); padding: 1.3rem 1.5rem 0.9rem; margin-bottom: 1.2rem; }
+      @media (max-width: 640px) { .tour { padding: 1.1rem 0.9rem 0.6rem; } }
+      .tour-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+      .tour-bar .hint { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-mute); margin: 0; }
+      .tour svg { width: 100%; height: auto; display: block; }
+      .track-base { stroke: var(--line-soft); stroke-width: 5; stroke-linecap: round; }
+      .track-fill { fill: var(--gold); transition: width 0.85s cubic-bezier(0.6, 0.05, 0.2, 1); }
+      .stem { stroke: var(--line-soft); stroke-width: 2; }
+      .station { cursor: pointer; }
+      .station .halo { fill: var(--bg-raise); stroke: var(--line-soft); stroke-width: 1.5; transition: stroke 0.4s ease; }
+      .station.active .halo { stroke: var(--gold); stroke-width: 2.5; }
+      .station .node { fill: var(--bg-card); stroke: var(--ink-mute); stroke-width: 2; transition: fill 0.4s ease, stroke 0.4s ease; }
+      .station.active .node { fill: var(--gold); stroke: var(--gold); }
+      .station .slabel { font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; letter-spacing: 0.18em; fill: var(--ink-mute); transition: fill 0.4s ease; }
+      .station.active .slabel { fill: var(--gold); }
+      .station .ic { stroke: var(--ink-soft); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.4s ease; }
+      .station.active .ic { stroke: var(--gold); }
+      .station .icf { fill: var(--ink-mute); transition: fill 0.4s ease; }
+      .station.active .icf { fill: var(--gold); }
+      /* the hand */
+      #tourHand { transition: transform 0.85s cubic-bezier(0.6, 0.05, 0.2, 1); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+      .hand-shape { fill: var(--ink); }
+      .hand-cuff { fill: var(--gold); }
+      .hand-bob { animation: handBob 2.2s ease-in-out infinite; }
+      @keyframes handBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      .tap-ring { fill: none; stroke: var(--gold); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      .tour.tapping .tap-ring { animation: tapRing 0.7s ease-out; }
+      @keyframes tapRing { 0% { opacity: 0.85; transform: scale(0.35); } 100% { opacity: 0; transform: scale(1); } }
+      /* Talk — typing dots wake up */
+      .tdot { fill: var(--ink-mute); }
+      .station.active .tdot { fill: var(--gold); animation: tBlink 1.2s ease-in-out infinite; }
+      .station.active .tdot.d2 { animation-delay: 0.18s; }
+      .station.active .tdot.d3 { animation-delay: 0.36s; }
+      @keyframes tBlink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+      /* Design — the picture block slides into the layout */
+      .dz-block { fill: var(--gold); opacity: 0.25; transform-box: fill-box; }
+      .station.active .dz-block { animation: dzIn 2.8s ease-in-out infinite; }
+      @keyframes dzIn { 0%, 12% { opacity: 0.25; transform: translateX(-7px); } 34%, 88% { opacity: 1; transform: translateX(0); } 100% { opacity: 0.25; transform: translateX(-7px); } }
+      /* Build — blocks stack themselves, bottom first */
+      .blk { fill: var(--bg-raise); stroke: var(--ink-soft); stroke-width: 2.5; transform-box: fill-box; transition: stroke 0.4s ease; }
+      .station.active .blk { stroke: var(--gold); animation: blkDrop 3.4s ease-in-out infinite; }
+      .station.active .blk2 { animation-delay: 0.3s; }
+      .station.active .blk3 { animation-delay: 0.6s; }
+      @keyframes blkDrop { 0% { transform: translateY(-13px); opacity: 0; } 16%, 86% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-13px); opacity: 0; } }
+      /* Launch — the rocket lifts, flame flickers */
+      .rk { transform-box: fill-box; }
+      .station.active .rk { animation: rkLift 2.6s ease-in-out infinite; }
+      @keyframes rkLift { 0%, 100% { transform: translateY(0); } 45%, 62% { transform: translateY(-9px); } }
+      .rk-flame { fill: var(--gold); opacity: 0; transform-box: fill-box; transform-origin: top center; }
+      .station.active .rk-flame { opacity: 1; animation: flameFlk 0.3s ease-in-out infinite alternate; }
+      @keyframes flameFlk { from { transform: scaleY(0.7); } to { transform: scaleY(1.18); } }
+      /* step cards join the tour */
+      .pstep { cursor: pointer; transition: opacity 0.7s ease, transform 0.55s ease, border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease; }
+      .pstep:hover { border-color: var(--gold); }
+      .pstep.active { border-color: var(--gold); background: var(--bg-raise); transform: translateY(-4px); box-shadow: var(--shadow); }
+      .pstep:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .reveal { opacity: 1; transform: none; transition: none; }
@@ -582,6 +641,11 @@
         .proj-card:hover .shot-media img { transform: none; }
         .fx-frag, .fx-final, .fx-ring, .fx-dot, .xstep { animation: none; }
         .fx-final { opacity: 1; transform: none; }
+        #tourHand, .track-fill, .pstep { transition: none; }
+        .hand-bob, .tour.tapping .tap-ring, .station.active .tdot, .station.active .dz-block, .station.active .blk, .station.active .rk, .station.active .rk-flame { animation: none; }
+        .station.active .dz-block { opacity: 1; }
+        .station.active .rk-flame { opacity: 1; }
+        .pstep.active { transform: none; }
         .log { scroll-behavior: auto; }
       }
     </style>
@@ -996,13 +1060,90 @@
         <div class="wrap">
           <div class="sec-head reveal">
             <h2>How it works, <em>in 4 simple steps.</em></h2>
-            <p>No surprises. You see your project online as it is built, every week. The price and finish date are agreed before we start.</p>
+            <p>No surprises. You see your project online as it is built, every week. The price and finish date are agreed before we start. Follow the hand on its journey — or tap any step to jump straight to it.</p>
           </div>
+
+          <div class="tour reveal" id="tourStage">
+            <div class="tour-bar">
+              <p class="hint">The journey · Talk → Design → Build → Launch</p>
+              <button class="restart" id="tourToggle" type="button" aria-pressed="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg> Pause the tour</button>
+            </div>
+            <svg viewBox="0 0 880 322" role="img" aria-label="Animated guide: a hand travels along a path through the four steps — Talk, Design, Build and Launch — tapping each one in turn">
+              <line class="track-base" x1="60" y1="208" x2="820" y2="208" />
+              <rect class="track-fill" id="tourFill" x="110" y="205" width="0" height="6" rx="3" />
+
+              <g class="station active" data-step="0" transform="translate(110,0)">
+                <line class="stem" x1="0" y1="146" x2="0" y2="198" />
+                <circle class="halo" cx="0" cy="100" r="46" />
+                <rect class="ic" x="0" y="-2" width="32" height="24" rx="8" transform="translate(0,100)" style="fill:var(--bg-card)" />
+                <rect class="ic" x="-30" y="-20" width="44" height="32" rx="9" transform="translate(0,100)" style="fill:var(--bg-card)" />
+                <path class="ic" d="M-19,112 l0,9 l10,-9" />
+                <circle class="tdot d1" cx="-19" cy="96" r="3.2" />
+                <circle class="tdot d2" cx="-8" cy="96" r="3.2" />
+                <circle class="tdot d3" cx="3" cy="96" r="3.2" />
+                <circle class="node" cx="0" cy="208" r="9" />
+                <text class="slabel" x="0" y="308" text-anchor="middle">TALK</text>
+              </g>
+
+              <g class="station" data-step="1" transform="translate(330,0)">
+                <line class="stem" x1="0" y1="146" x2="0" y2="198" />
+                <circle class="halo" cx="0" cy="100" r="46" />
+                <rect class="ic" x="-29" y="-21" width="58" height="42" rx="7" transform="translate(0,100)" style="fill:var(--bg-card)" />
+                <line class="ic" x1="-29" y1="91" x2="29" y2="91" />
+                <circle class="icf" cx="-21" cy="85" r="2.2" />
+                <circle class="icf" cx="-14" cy="85" r="2.2" />
+                <rect class="dz-block" x="-21" y="99" width="17" height="13" rx="2.5" />
+                <line class="ic" x1="1" y1="102" x2="21" y2="102" />
+                <line class="ic" x1="1" y1="110" x2="16" y2="110" />
+                <circle class="node" cx="0" cy="208" r="9" />
+                <text class="slabel" x="0" y="308" text-anchor="middle">DESIGN</text>
+              </g>
+
+              <g class="station" data-step="2" transform="translate(550,0)">
+                <line class="stem" x1="0" y1="146" x2="0" y2="198" />
+                <circle class="halo" cx="0" cy="100" r="46" />
+                <rect class="blk blk1" x="-21" y="106" width="43" height="13" rx="3" />
+                <rect class="blk blk2" x="-21" y="91" width="20" height="13" rx="3" />
+                <rect class="blk blk2" x="2" y="91" width="20" height="13" rx="3" />
+                <rect class="blk blk3" x="-10" y="76" width="20" height="13" rx="3" />
+                <circle class="node" cx="0" cy="208" r="9" />
+                <text class="slabel" x="0" y="308" text-anchor="middle">BUILD</text>
+              </g>
+
+              <g class="station" data-step="3" transform="translate(770,0)">
+                <line class="stem" x1="0" y1="146" x2="0" y2="198" />
+                <circle class="halo" cx="0" cy="100" r="46" />
+                <g class="rk" transform="translate(0,100)">
+                  <path class="ic" style="fill:var(--bg-card)" d="M0,-27 C7,-19 10,-9 10,3 L10,10 L-10,10 L-10,3 C-10,-9 -7,-19 0,-27 Z" />
+                  <circle class="ic" cx="0" cy="-8" r="4.5" />
+                  <path class="ic" d="M-10,4 C-15,8 -17,13 -17,18 L-10,15" />
+                  <path class="ic" d="M10,4 C15,8 17,13 17,18 L10,15" />
+                  <path class="rk-flame" d="M-4.5,13 C-2,19 0,23 0,26 C0,23 2,19 4.5,13 Z" />
+                </g>
+                <circle class="node" cx="0" cy="208" r="9" />
+                <text class="slabel" x="0" y="308" text-anchor="middle">LAUNCH</text>
+              </g>
+
+              <g id="tourHand" style="transform: translate(110px, 214px)">
+                <circle class="tap-ring" cx="0" cy="2" r="24" />
+                <g class="hand-bob">
+                  <rect class="hand-cuff" x="-3" y="47" width="36" height="11" rx="4" />
+                  <rect class="hand-shape" x="-17" y="29" width="10" height="22" rx="5" transform="rotate(26 -12 40)" />
+                  <rect class="hand-shape" x="-7" y="25" width="46" height="28" rx="12" />
+                  <rect class="hand-shape" x="-5.5" y="0" width="11" height="34" rx="5.5" />
+                  <rect class="hand-shape" x="6.5" y="7" width="10" height="27" rx="5" />
+                  <rect class="hand-shape" x="17.5" y="12" width="10" height="23" rx="5" />
+                  <rect class="hand-shape" x="28.5" y="18" width="9" height="18" rx="4.5" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
           <div class="process-grid">
-            <article class="pstep reveal"><div class="pn">i.</div><h3>Talk</h3><p>A short call about your idea, your customers and your budget. We tell you honestly what to build first — and what you do not need.</p><span class="when">Step 1 · Price agreed here</span></article>
-            <article class="pstep reveal"><div class="pn">ii.</div><h3>Design</h3><p>We show you the look and layout on screen and adjust it until you are happy. Nothing is built until you approve the design.</p><span class="when">Step 2 · You approve it first</span></article>
-            <article class="pstep reveal"><div class="pn">iii.</div><h3>Build</h3><p>We build your helper, app or website and connect it to your other tools. You get a link every week to see progress — no need to chase us for updates.</p><span class="when">Step 3 · Weekly progress link</span></article>
-            <article class="pstep reveal"><div class="pn">iv.</div><h3>Launch</h3><p>We put it live, check it is working well, and fix anything that needs fixing. If you want, we stay on to add improvements over time.</p><span class="when">Step 4 · Support if you want it</span></article>
+            <article class="pstep reveal" data-step="0" tabindex="0" role="button" aria-pressed="true" aria-label="Step 1: Talk"><div class="pn">i.</div><h3>Talk</h3><p>A short call about your idea, your customers and your budget. We tell you honestly what to build first — and what you do not need.</p><span class="when">Step 1 · Price agreed here</span></article>
+            <article class="pstep reveal" data-step="1" tabindex="0" role="button" aria-pressed="false" aria-label="Step 2: Design"><div class="pn">ii.</div><h3>Design</h3><p>We show you the look and layout on screen and adjust it until you are happy. Nothing is built until you approve the design.</p><span class="when">Step 2 · You approve it first</span></article>
+            <article class="pstep reveal" data-step="2" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3: Build"><div class="pn">iii.</div><h3>Build</h3><p>We build your helper, app or website and connect it to your other tools. You get a link every week to see progress — no need to chase us for updates.</p><span class="when">Step 3 · Weekly progress link</span></article>
+            <article class="pstep reveal" data-step="3" tabindex="0" role="button" aria-pressed="false" aria-label="Step 4: Launch"><div class="pn">iv.</div><h3>Launch</h3><p>We put it live, check it is working well, and fix anything that needs fixing. If you want, we stay on to add improvements over time.</p><span class="when">Step 4 · Support if you want it</span></article>
           </div>
         </div>
       </section>
@@ -1766,6 +1907,86 @@
         if(form) form.addEventListener('submit', function(e){ e.preventDefault(); window.location.href='mailto:wole@iselectdigital.com?subject='+encodeURIComponent('New project brief — iSelect Digital')+'&body='+encodeURIComponent(briefText()); });
         var bw=document.getElementById('bfWhats');
         if(bw) bw.addEventListener('click', function(){ window.open('https://wa.me/2348039260734?text='+encodeURIComponent(briefText()),'_blank','noopener'); });
+
+        /* ---------- process tour: a hand travels Talk → Design → Build → Launch ----------
+           Auto-plays only while the section is on screen; tapping a station or a step
+           card sends the hand straight there and pauses the tour. Reduced-motion
+           visitors get no autoplay — the hand simply jumps when they tap a step. */
+        var tourStage = document.getElementById('tourStage');
+        if (tourStage) {
+          var tourHand = document.getElementById('tourHand');
+          var tourFill = document.getElementById('tourFill');
+          var tourToggle = document.getElementById('tourToggle');
+          var tourSec = document.getElementById('process');
+          var tStations = Array.prototype.slice.call(tourStage.querySelectorAll('.station'));
+          var tCards = Array.prototype.slice.call(document.querySelectorAll('.pstep[data-step]'));
+          var SX = [110, 330, 550, 770];
+          var tCur = 0, tPlaying = false, tTimer = null, tArrive = null, tInView = false, tHold = false;
+          var ICO_PAUSE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg> Pause the tour';
+          var ICO_PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9C8 3.4 7 4 7 4.8z"/></svg> Play the tour';
+
+          function tRender() {
+            tStations.forEach(function (s, i) { s.classList.toggle('active', i === tCur); });
+            tCards.forEach(function (c, i) {
+              c.classList.toggle('active', i === tCur);
+              c.setAttribute('aria-pressed', i === tCur ? 'true' : 'false');
+            });
+            tourFill.style.width = (SX[tCur] - SX[0]) + 'px';
+            tourHand.style.transform = 'translate(' + SX[tCur] + 'px, 214px)';
+          }
+          function tTap() {
+            tourStage.classList.remove('tapping');
+            void tourStage.offsetWidth;
+            tourStage.classList.add('tapping');
+            setTimeout(function () { tourStage.classList.remove('tapping'); }, 720);
+          }
+          function tGo(i, fromUser) {
+            tCur = ((i % SX.length) + SX.length) % SX.length;
+            tRender();
+            if (!reduced) {
+              clearTimeout(tArrive);
+              tArrive = setTimeout(tTap, 880);
+            }
+            if (fromUser) tSetPlaying(false);
+          }
+          function tStop() { if (tTimer) { clearInterval(tTimer); tTimer = null; } }
+          function tStart() {
+            tStop();
+            if (tPlaying && tInView && !tHold && !reduced) tTimer = setInterval(function () { tGo(tCur + 1, false); }, 3000);
+          }
+          function tSetPlaying(p) {
+            tPlaying = !!p && !reduced;
+            tourToggle.setAttribute('aria-pressed', tPlaying ? 'true' : 'false');
+            tourToggle.innerHTML = tPlaying ? ICO_PAUSE : ICO_PLAY;
+            tStart();
+          }
+          tStations.forEach(function (s, i) { s.addEventListener('click', function () { tGo(i, true); }); });
+          tCards.forEach(function (c, i) {
+            c.addEventListener('click', function () { tGo(i, true); });
+            c.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tGo(i, true); }
+            });
+          });
+          tourToggle.addEventListener('click', function () { tSetPlaying(!tPlaying); });
+          if (tourSec) {
+            tourSec.addEventListener('mouseenter', function () { tHold = true; tStop(); });
+            tourSec.addEventListener('mouseleave', function () { tHold = false; tStart(); });
+            tourSec.addEventListener('focusin', function () { tHold = true; tStop(); });
+            tourSec.addEventListener('focusout', function () { tHold = false; tStart(); });
+          }
+          tRender();
+          if (reduced) {
+            tourToggle.style.display = 'none';
+          } else {
+            tPlaying = true;
+            if ('IntersectionObserver' in window) {
+              new IntersectionObserver(function (entries) {
+                tInView = entries[0].isIntersecting;
+                tStart();
+              }, { threshold: 0.25 }).observe(tourStage);
+            } else { tInView = true; tStart(); }
+          }
+        }
       })();
     </script>
   </body>
